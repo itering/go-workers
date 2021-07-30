@@ -2,6 +2,7 @@ package workers
 
 import (
 	"fmt"
+
 	"github.com/garyburd/redigo/redis"
 )
 
@@ -84,7 +85,6 @@ func (f *fetch) tryFetchMessage() {
 	_ = conn.Send("lpush", f.inprogressQueue())
 	if err := conn.Flush(); err == nil {
 		if r, _ := redis.Strings(conn.Receive()); len(r) == 2 {
-			TaskEnqueue.WithLabelValues(f.queue).Inc()
 			f.sendMessage(r[0])
 		}
 	}
@@ -105,7 +105,6 @@ func (f *fetch) Acknowledge(message *Msg) {
 	conn := Config.Pool.Get()
 	defer conn.Close()
 	conn.Do("lrem", f.inprogressQueue(), -1, message.OriginalJson())
-	TaskDequeue.WithLabelValues(f.queue).Inc()
 }
 
 func (f *fetch) Messages() chan *Msg {
