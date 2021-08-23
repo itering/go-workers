@@ -2,8 +2,6 @@ package workers
 
 import (
 	"fmt"
-	"time"
-
 	"github.com/garyburd/redigo/redis"
 )
 
@@ -82,17 +80,12 @@ func (f *fetch) Fetch() {
 func (f *fetch) tryFetchMessage() {
 	conn := Config.Pool.Get()
 	defer conn.Close()
-
-	message, err := redis.String(conn.Do("brpoplpush", f.queue, f.inprogressQueue(), 1))
-
-	if err != nil {
-		// If redis returns null, the queue is empty. Just ignore the error.
-		if err.Error() != "redigo: nil returned" {
-			Logger.Println("ERR: ", err)
-			time.Sleep(1 * time.Second)
+	_ = conn.Send("ZPOPMIN", f.queue)
+	_ = conn.Send("lpush", f.inprogressQueue())
+	if err := conn.Flush(); err == nil {
+		if r, _ := redis.Strings(conn.Receive()); len(r) == 2 {
+			f.sendMessage(r[0])
 		}
-	} else {
-		f.sendMessage(message)
 	}
 }
 
