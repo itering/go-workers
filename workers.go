@@ -5,16 +5,59 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"sync"
 )
 
-const (
-	RETRY_KEY          = "goretry"
-	SCHEDULED_JOBS_KEY = "schedule"
+var (
+	RetryKey         = "goretry"
+	ScheduledJobsKey = "schedule"
 )
 
-var Logger WorkersLogger = NewLogger(os.Stdout, "workers: ", log.Ldate|log.Lmicroseconds)
+type Workers struct {
+	*Options
+}
+
+type Options struct {
+	Logger           WorkersLogger
+	RetryKey         string
+	ScheduledJobsKey string
+}
+
+var logger WorkersLogger
+
+func init() {
+	SetGlobal(NewDefault())
+}
+
+func NewDefault() *Workers {
+	return &Workers{
+		Options: &Options{
+			Logger:           NewLogger("workers: ", log.Ldate|log.Lmicroseconds),
+			RetryKey:         "goretry",
+			ScheduledJobsKey: "schedule",
+		},
+	}
+}
+
+func New(conf *Options) *Workers {
+	workers := NewDefault()
+	if conf.Logger != nil {
+		workers.Logger = conf.Logger
+	}
+	if conf.RetryKey != "" {
+		workers.RetryKey = conf.RetryKey
+	}
+	if conf.ScheduledJobsKey != "" {
+		workers.ScheduledJobsKey = conf.ScheduledJobsKey
+	}
+	return workers
+}
+
+func SetGlobal(workers *Workers) {
+	logger = workers.Logger
+	RetryKey = workers.RetryKey
+	ScheduledJobsKey = workers.ScheduledJobsKey
+}
 
 var managers = make(map[string]*manager)
 var schedule *scheduled
@@ -46,7 +89,7 @@ func ResetManagers() error {
 	defer access.Unlock()
 
 	if started {
-		return errors.New("Cannot reset worker managers while workers are running")
+		return errors.New("cannot reset worker managers while workers are running")
 	}
 
 	managers = make(map[string]*manager)
@@ -88,16 +131,16 @@ func Quit() {
 func StatsServer(port int) {
 	http.HandleFunc("/stats", Stats)
 
-	Logger.Infof("stats are available at %s", fmt.Sprint("http://localhost:", port, "/stats"))
+	logger.Infof("stats are available at %s", fmt.Sprint("http://localhost:", port, "/stats"))
 
 	if err := http.ListenAndServe(fmt.Sprint(":", port), nil); err != nil {
-		Logger.Errorf(err, "")
+		logger.Errorf(err, "")
 	}
 }
 
 func startSchedule() {
 	if schedule == nil {
-		schedule = newScheduled(RETRY_KEY, SCHEDULED_JOBS_KEY)
+		schedule = newScheduled(RetryKey, ScheduledJobsKey)
 	}
 
 	schedule.start()

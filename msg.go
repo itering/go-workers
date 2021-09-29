@@ -40,7 +40,7 @@ func (d *data) ToJson() string {
 	json, err := d.Encode()
 
 	if err != nil {
-		Logger.Errorf(err, "couldn't generate json from %s", d)
+		logger.Errorf(err, "couldn't generate json from %s", d)
 	}
 
 	return string(json)

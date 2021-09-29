@@ -33,7 +33,7 @@ func (m *manager) prepare() {
 }
 
 func (m *manager) quit() {
-	Logger.Infof("quitting queue %s", fmt.Sprint(m.queueName(), "(waiting for", m.processing(), "/", len(m.workers), "workers)."))
+	logger.Infof("quitting queue %s", fmt.Sprint(m.queueName(), "(waiting for", m.processing(), "/", len(m.workers), "workers)."))
 	m.prepare()
 
 	m.workersM.Lock()
@@ -51,7 +51,7 @@ func (m *manager) quit() {
 }
 
 func (m *manager) manage() {
-	Logger.Infof("processing queue %s", fmt.Sprint(m.queueName(), "with", m.concurrency, "workers."))
+	logger.Infof("processing queue %s", fmt.Sprint(m.queueName(), "with", m.concurrency, "workers."))
 
 	go m.fetch.Fetch()
 

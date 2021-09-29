@@ -53,7 +53,7 @@ func Stats(w http.ResponseWriter, req *http.Request) {
 	conn.Send("multi")
 	conn.Send("get", Config.Namespace+"stat:processed")
 	conn.Send("get", Config.Namespace+"stat:failed")
-	conn.Send("zcard", Config.Namespace+RETRY_KEY)
+	conn.Send("zcard", Config.Namespace+RetryKey)
 
 	for key, _ := range enqueued {
 		conn.Send("llen", fmt.Sprintf("%squeue:%s", Config.Namespace, key))
@@ -62,7 +62,7 @@ func Stats(w http.ResponseWriter, req *http.Request) {
 	r, err := conn.Do("exec")
 
 	if err != nil {
-		Logger.Errorf(err, "couldn't retrieve stats")
+		logger.Errorf(err, "couldn't retrieve stats")
 	}
 
 	results := r.([]interface{})
