@@ -1,6 +1,8 @@
 package workers
 
 type WorkersLogger interface {
-	Println(...interface{})
-	Printf(string, ...interface{})
+	Debugf(string, ...interface{})
+	Infof(string, ...interface{})
+	Warnf(string, ...interface{})
+	Errorf(error, string, ...interface{})
 }

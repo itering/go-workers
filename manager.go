@@ -1,6 +1,7 @@
 package workers
 
 import (
+	"fmt"
 	"strings"
 	"sync"
 )
@@ -32,7 +33,7 @@ func (m *manager) prepare() {
 }
 
 func (m *manager) quit() {
-	Logger.Println("quitting queue", m.queueName(), "(waiting for", m.processing(), "/", len(m.workers), "workers).")
+	Logger.Infof("quitting queue %s", fmt.Sprint(m.queueName(), "(waiting for", m.processing(), "/", len(m.workers), "workers)."))
 	m.prepare()
 
 	m.workersM.Lock()
@@ -50,7 +51,7 @@ func (m *manager) quit() {
 }
 
 func (m *manager) manage() {
-	Logger.Println("processing queue", m.queueName(), "with", m.concurrency, "workers.")
+	Logger.Infof("processing queue %s", fmt.Sprint(m.queueName(), "with", m.concurrency, "workers."))
 
 	go m.fetch.Fetch()
 

@@ -14,7 +14,7 @@ const (
 	SCHEDULED_JOBS_KEY = "schedule"
 )
 
-var Logger WorkersLogger = log.New(os.Stdout, "workers: ", log.Ldate|log.Lmicroseconds)
+var Logger WorkersLogger = NewLogger(os.Stdout, "workers: ", log.Ldate|log.Lmicroseconds)
 
 var managers = make(map[string]*manager)
 var schedule *scheduled
@@ -88,10 +88,10 @@ func Quit() {
 func StatsServer(port int) {
 	http.HandleFunc("/stats", Stats)
 
-	Logger.Println("Stats are available at", fmt.Sprint("http://localhost:", port, "/stats"))
+	Logger.Infof("stats are available at %s", fmt.Sprint("http://localhost:", port, "/stats"))
 
 	if err := http.ListenAndServe(fmt.Sprint(":", port), nil); err != nil {
-		Logger.Println(err)
+		Logger.Errorf(err, "")
 	}
 }
 

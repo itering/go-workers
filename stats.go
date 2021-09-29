@@ -62,7 +62,7 @@ func Stats(w http.ResponseWriter, req *http.Request) {
 	r, err := conn.Do("exec")
 
 	if err != nil {
-		Logger.Println("couldn't retrieve stats:", err)
+		Logger.Errorf(err, "couldn't retrieve stats")
 	}
 
 	results := r.([]interface{})
